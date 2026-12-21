@@ -1,12 +1,13 @@
 # FastAPI Application Entry Point
 
 import asyncio
+import hmac
 from contextlib import asynccontextmanager
 from typing import Optional, List
 from datetime import datetime
 import structlog
 
-from fastapi import FastAPI, HTTPException, Query, Depends, Request
+from fastapi import FastAPI, HTTPException, Query, Depends, Request, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -236,6 +237,8 @@ async def score_location(request: ScoreRequest, engine: ScoringEngine = Depends(
 @app.get("/debug/score", tags=["Debug"])
 async def debug_score(lat: float, lon: float, city: str = "bandung"):
     """Direct debug endpoint for testing scoring engine."""
+    if settings.ENVIRONMENT == "production":
+        raise HTTPException(status_code=404, detail="Not found")
     engine = get_engine()
     result = await engine.score_location(lat=lat, lon=lon, city=city)
     return result
@@ -418,8 +421,15 @@ async def get_gaps(
 async def trigger_precompute(
     city: str,
     resolution: int = Query(8, ge=7, le=10),
+    x_admin_key: Optional[str] = Header(None),
 ):
     """Trigger grid precomputation for a city (admin)."""
+    if settings.ENVIRONMENT == "production" and (
+        not settings.ADMIN_API_KEY
+        or not x_admin_key
+        or not hmac.compare_digest(x_admin_key, settings.ADMIN_API_KEY)
+    ):
+        raise HTTPException(status_code=404, detail="Not found")
     if city not in CITY_BOUNDS:
         raise HTTPException(status_code=404, detail=f"City not supported: {city}")
 

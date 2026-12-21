@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = False
     ENVIRONMENT: str = "development"
+    ADMIN_API_KEY: str = ""
 
     # Server
     HOST: str = "0.0.0.0"

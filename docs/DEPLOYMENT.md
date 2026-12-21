@@ -19,6 +19,10 @@ Railway. Atur `SITE_URL` ke domain frontend. Workflow GitHub memerlukan secrets
 Vercel dan Railway sebelum auto deploy diaktifkan. Verifikasi `/api/health`,
 `/api/pois`, dan skor lokasi Bandung setelah layanan tersedia.
 
+Pada backend produksi, `/admin/precompute/{city}` hanya tersedia jika
+`ADMIN_API_KEY` diatur dan dikirim dalam header `X-Admin-Key`. Tanpa kunci,
+endpoint mengembalikan 404. Endpoint `/debug/score` juga mengembalikan 404.
+
 This guide covers deploying the Spatial Recommender to production using free-tier services.
 
 ## Architecture Overview
