@@ -1,0 +1,122 @@
+# GitHub Action: Nightly H3 Grid Precomputation
+# Runs every night at 2 AM UTC to pre-compute scores for all supported cities
+
+name: Precompute H3 Grids
+
+on:
+  schedule:
+    - cron: '0 2 * * *'  # Daily at 2:00 AM UTC
+  workflow_dispatch:  # Manual trigger
+    inputs:
+      cities:
+        description: 'Comma-separated list of cities (empty = all)'
+        required: false
+        type: string
+      resolution:
+        description: 'H3 resolution (7-10)'
+        required: false
+        default: '8'
+        type: string
+
+env:
+  SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+  SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+  REDIS_URL: ${{ secrets.REDIS_URL }}
+  OVERPASS_ENDPOINT: https://overpass-api.de/api/interpreter
+
+jobs:
+  precompute:
+    name: Precompute Grid for ${{ matrix.city }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        city: [bandung, jakarta, surabaya, medan, yogyakarta]
+        # Allow manual override
+        include:
+          - city: ${{ github.event.inputs.cities != '' && fromJson('["' + github.event.inputs.cities.replace(',', '","') + '"]') || 'bandung' }}
+            resolution: ${{ github.event.inputs.resolution || 8 }}
+      fail-fast: false
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        working-directory: ./apps/scoring-api
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run precomputation
+        working-directory: ./apps/scoring-api
+        env:
+          TARGET_CITY: ${{ matrix.city }}
+          TARGET_RESOLUTION: ${{ matrix.resolution }}
+        run: |
+          python -c "
+import asyncio
+import sys
+sys.path.insert(0, '.')
+from scorer import precompute_city_grid
+import os
+
+city = os.getenv('TARGET_CITY', 'bandung')
+resolution = int(os.getenv('TARGET_RESOLUTION', '8'))
+
+print(f'Starting precomputation for {city} at resolution {resolution}...')
+result = asyncio.run(precompute_city_grid(city, resolution))
+print(f'Completed: {len(result[\"cells\"])} cells computed')
+print(f'Score range: {min(c[\"score\"] for c in result[\"cells\"])} - {max(c[\"score\"] for c in result[\"cells\"])}')
+"
+
+      - name: Verify results
+        working-directory: ./apps/scoring-api
+        run: |
+          python -c "
+import asyncio
+import sys
+sys.path.insert(0, '.')
+from cache import get_cache
+import os
+
+cache = get_cache()
+city = os.getenv('TARGET_CITY', 'bandung')
+resolution = int(os.getenv('TARGET_RESOLUTION', '8'))
+
+async def check():
+    data = await cache.get('grid', city, resolution)
+    if data:
+        print(f'Grid cached: {len(data[\"cells\"])} cells')
+        scores = [c[\"score\"] for c in data[\"cells\"]]
+        print(f'Score stats: min={min(scores)}, max={max(scores)}, avg={sum(scores)/len(scores):.1f}')
+    else:
+        print('WARNING: Grid not found in cache!')
+        sys.exit(1)
+
+asyncio.run(check())
+"
+
+  notify:
+    name: Notify Completion
+    needs: precompute
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Send notification
+        if: failure()
+        run: |
+          echo "Precomputation failed for some cities"
+          # Add Slack/Discord/Email notification here
+          # Example: curl -X POST -H 'Content-type: application/json' --data '{"text":"H3 Precomputation failed"}' $SLACK_WEBHOOK
+
+      - name: Success notification
+        if: success()
+        run: |
+          echo "All precomputations completed successfully"

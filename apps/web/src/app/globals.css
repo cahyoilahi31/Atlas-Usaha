@@ -1,0 +1,425 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.5rem;
+    --success: 142.1 76.2% 36.3%;
+    --success-foreground: 210 40% 98%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 222.2 47.4% 11.2%;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 224.3 76.3% 48%;
+    --success: 142.1 70.6% 45.3%;
+    --success-foreground: 222.2 47.4% 11.2%;
+    --warning: 48 96% 53%;
+    --warning-foreground: 222.2 47.4% 11.2%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer utilities {
+  .animate-slide-down {
+    animation: slideDown 0.2s ease-out;
+  }
+
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .leaflet-container {
+    font-family: inherit;
+  }
+
+  .leaflet-popup-content-wrapper {
+    @apply rounded-lg shadow-lg border border-gray-200 dark:border-gray-700;
+  }
+
+  .leaflet-popup-content {
+    @apply p-0 m-0;
+  }
+
+  .leaflet-popup-tip {
+    @apply border border-gray-200 dark:border-gray-700;
+  }
+
+  .custom-poi-marker {
+    background: transparent !important;
+    border: none !important;
+  }
+
+  .cluster-marker {
+    background: transparent !important;
+    border: none !important;
+  }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-gray-300 dark:bg-gray-600 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-gray-400 dark:bg-gray-500;
+  }
+
+  /* Focus visible for accessibility */
+  :focus-visible {
+    @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
+  }
+
+  /* Print styles */
+  @media print {
+    .no-print {
+      display: none !important;
+    }
+  }
+}
+
+/* Recharts tooltip customization */
+.recharts-tooltip-wrapper {
+  z-index: 1000;
+}
+
+.recharts-default-tooltip {
+  background: white !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+}
+
+.dark .recharts-default-tooltip {
+  background: #1f2937 !important;
+  border-color: #374151 !important;
+}
+
+/* Leaflet zoom control positioning */
+.leaflet-control-zoom {
+  @apply rounded-lg overflow-hidden;
+}
+
+.leaflet-control-zoom a {
+  @apply bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 border-none text-lg;
+}
+
+.leaflet-control-zoom a:hover {
+  @apply bg-gray-100 dark:bg-gray-700;
+}
+
+/* Map container full height */
+.map-container {
+  @apply relative w-full h-full;
+}
+
+.map-container .leaflet-container {
+  @apply w-full h-full z-0;
+}
+
+/* Custom Zoom Control Styles */
+.map-zoom-control {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  border: 1px solid #e5e7eb;
+  overflow: hidden;
+}
+
+.dark .map-zoom-control {
+  background: #1f2937;
+  border-color: #374151;
+}
+
+.map-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  font-size: 1.25rem;
+  line-height: 1;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #374151;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.map-btn:hover {
+  background-color: #f3f4f6;
+  color: #111827;
+}
+
+.dark .map-btn:hover {
+  background-color: #374151;
+  color: #f9fafb;
+}
+
+.map-btn:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: -2px;
+}
+
+.map-btn-zoom-in {
+  border-radius: 8px 8px 0 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.dark .map-btn-zoom-in {
+  border-bottom-color: #374151;
+}
+
+.map-btn-zoom-out {
+  border-radius: 0 0 8px 8px;
+}
+
+/* Hide default Leaflet zoom control */
+.leaflet-control-zoom {
+  display: none !important;
+}
+
+/* Cluster pins pair a place symbol with the number of displayed places. */
+.map-cluster {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  min-width: 48px;
+  padding: 0 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 2px 5px rgb(15 23 42 / 15%);
+}
+
+.map-cluster::after {
+  position: absolute;
+  bottom: -5px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  content: '';
+  transform: rotate(45deg);
+  border-right: 1px solid #cbd5e1;
+  border-bottom: 1px solid #cbd5e1;
+  background: inherit;
+}
+
+.map-cluster-count {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.map-cluster-symbol {
+  display: grid;
+  grid-template-columns: repeat(2, 4px);
+  gap: 2px;
+  color: #2563eb;
+}
+
+.map-cluster-symbol i {
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.map-cluster-symbol i:last-child {
+  grid-column: span 2;
+  width: 10px;
+}
+
+.custom-poi-marker:hover .map-cluster,
+.custom-poi-marker:focus-visible .map-cluster {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.dark .map-cluster {
+  border-color: #475569;
+  background: #1e293b;
+  color: #f8fafc;
+}
+
+.dark .map-cluster::after {
+  border-color: #475569;
+}
+
+.dark .map-cluster-symbol {
+  color: #93c5fd;
+}
+
+.dark .custom-poi-marker:hover .map-cluster,
+.dark .custom-poi-marker:focus-visible .map-cluster {
+  border-color: #93c5fd;
+  background: #334155;
+}
+
+/* Atlas uses paper surfaces, survey typography and restrained map accents. */
+.atlas-home, .atlas-map {
+  --background: 43 33% 94%;
+  --foreground: 157 31% 18%;
+  --primary: 157 32% 25%;
+  --muted: 44 21% 87%;
+  --muted-foreground: 150 12% 34%;
+  --border: 44 19% 80%;
+  --ring: 157 32% 34%;
+  --atlas-sheet: #fbf8f0;
+}
+
+.dark .atlas-home, .dark .atlas-map {
+  --background: 155 20% 12%;
+  --foreground: 46 29% 91%;
+  --primary: 91 26% 73%;
+  --muted: 152 16% 21%;
+  --muted-foreground: 100 9% 70%;
+  --border: 147 13% 30%;
+  --ring: 91 26% 73%;
+  --atlas-sheet: #202e27;
+}
+
+.atlas-home header, .atlas-home footer, .atlas-panel,
+.atlas-home main .bg-white, .atlas-map .atlas-score, .atlas-panel .bg-white {
+  background-color: var(--atlas-sheet);
+  border-color: hsl(var(--border));
+}
+
+.atlas-home main h2, .atlas-home main h3, .atlas-panel-title, .atlas-cover-caption strong {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+}
+
+.atlas-home main h2, .atlas-home main h3, .atlas-panel-title { color: hsl(var(--foreground)); }
+.atlas-home .atlas-callout { background: #203e34; }
+.atlas-home .atlas-callout h3 { color: #f4f1e9; }
+.atlas-home .atlas-callout p { color: #d9e2ce; }
+.atlas-home .atlas-callout a { color: #203e34; background: #b8c8a1; }
+.atlas-home .atlas-callout a:hover { background: #c7d4b4; }
+.dark .atlas-home a.bg-primary { color: #192d25; }
+
+.atlas-hero { display: grid; align-items: stretch; gap: clamp(1.5rem, 4vw, 4rem); }
+.atlas-intro { align-self: center; padding-block: 1rem; }
+.atlas-kicker {
+  margin-bottom: 1rem;
+  color: hsl(var(--primary));
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.atlas-intro h2 { font-size: clamp(2.8rem, 6vw, 5.75rem); line-height: .99; letter-spacing: -.055em; }
+.atlas-intro em { color: hsl(var(--primary)); }
+.atlas-lead { max-width: 34rem; margin-block: 1.4rem; color: hsl(var(--muted-foreground)); line-height: 1.65; }
+.atlas-action { display: inline-flex; align-items: center; gap: .55rem; padding: .8rem 1rem; border-radius: .5rem; background: #203e34; color: #f4f1e9; font-weight: 600; }
+.atlas-action:hover { background: #305849; }
+.dark .atlas-action { background: #b8c8a1; color: #203e34; }
+.atlas-cover {
+  position: relative;
+  min-height: clamp(16rem, 37vw, 28rem);
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #203e34;
+  color: #f4f1e9;
+}
+.atlas-cover-grid {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 34px, #b8c8a122 34px 35px),
+    repeating-linear-gradient(90deg, transparent 0 34px, #b8c8a122 34px 35px),
+    repeating-radial-gradient(ellipse at 70% 30%, #648774 0 1px, transparent 2px 19px);
+  opacity: .65;
+}
+.atlas-rings { position: absolute; inset: 0; display: grid; place-items: center; }
+.atlas-rings span { grid-area: 1 / 1; width: 30%; aspect-ratio: 1; border: 1px solid #dce8b5; border-radius: 50%; background: #b8c8a114; }
+.atlas-rings span:nth-child(2) { width: 47%; border-style: dashed; }
+.atlas-rings span:nth-child(3) { width: 64%; border-style: dashed; opacity: .65; }
+.atlas-rings i { grid-area: 1 / 1; width: 11px; height: 11px; border: 2px solid #203e34; border-radius: 50%; background: #e0edba; box-shadow: 0 0 0 5px #e0edba55; }
+.atlas-north { position: absolute; top: 1rem; right: 1rem; display: grid; text-align: center; line-height: 1.1; font-size: .75rem; }
+.atlas-north span { font-size: 1.5rem; }
+.atlas-cover-caption { position: absolute; bottom: 1rem; left: 1rem; display: grid; }
+.atlas-cover-caption strong { font-size: 2rem; }
+.atlas-cover-caption span { font-size: .7rem; letter-spacing: .08em; }
+.atlas-panel-title { font-size: clamp(1.8rem, 3vw, 2.5rem); letter-spacing: -.035em; line-height: 1.05; }
+.atlas-panel select { border-radius: .4rem; }
+.atlas-map .map-cluster { background: #fbf8f0; color: #203e34; border-color: #c3cdb8; }
+.atlas-map .map-cluster-symbol { color: #41634f; }
+.atlas-map .map-cluster::after { border-color: #c3cdb8; }
+.atlas-map .custom-poi-marker:hover .map-cluster,
+.atlas-map .custom-poi-marker:focus-visible .map-cluster { background: #e4ebd7; border-color: #41634f; }
+.dark .atlas-map .map-cluster { background: #263b30; color: #f4f1e9; border-color: #819480; }
+.dark .atlas-map .map-cluster-symbol { color: #b8c8a1; }
+.dark .atlas-map .custom-poi-marker:hover .map-cluster,
+.dark .atlas-map .custom-poi-marker:focus-visible .map-cluster { background: #3b5142; }
+
+@media (min-width: 768px) {
+  .atlas-hero { grid-template-columns: 1fr .95fr; }
+}

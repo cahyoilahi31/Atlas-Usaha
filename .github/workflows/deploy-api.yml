@@ -1,0 +1,145 @@
+# GitHub Action: Deploy Scoring API to Railway/Render
+
+name: Deploy API (Backend)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/scoring-api/**'
+      - 'packages/shared-types/**'
+      - '.github/workflows/deploy-api.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/scoring-api/**'
+      - 'packages/shared-types/**'
+  workflow_dispatch:
+
+jobs:
+  lint-and-test:
+    name: Lint & Test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./apps/scoring-api
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: apps/scoring-api/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-asyncio pytest-cov ruff black isort mypy
+
+      - name: Run tests
+        run: pytest --cov=. --cov-report=xml --cov-report=term-missing
+
+      - name: Upload coverage
+        uses: codecov/codecov-action@v4
+        with:
+          directory: ./apps/scoring-api
+          flags: backend
+
+  build-and-test-docker:
+    name: Build & Test Docker
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./apps/scoring-api
+          file: ./apps/scoring-api/Dockerfile
+          push: false
+          load: true
+          tags: spatial-recommender-api:test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Test Docker image
+        run: |
+          docker run -d --name api-test -p 8000:8000 spatial-recommender-api:test
+
+          # Wait for startup
+          sleep 10
+
+          # Health check
+          curl -f http://localhost:8000/health || (docker logs api-test && exit 1)
+
+          # Test score endpoint
+          curl -X POST http://localhost:8000/score \
+            -H "Content-Type: application/json" \
+            -d '{"lat": -6.9175, "lon": 107.6191, "city": "bandung", "business_type": "cafe"}' \
+            --fail-with-body | jq -e '.score >= 0' || (docker logs api-test && exit 1)
+
+          docker stop api-test && docker rm api-test
+
+  deploy-staging:
+    name: Deploy Staging (Railway)
+    needs: build-and-test-docker
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to Railway Staging
+        uses: railway-app/railway-deploy@v1
+        with:
+          token: ${{ secrets.RAILWAY_TOKEN }}
+          service: spatial-recommender-api-staging
+          environment: staging
+
+      - name: Verify staging deployment
+        run: |
+          sleep 15
+          curl -f ${{ secrets.STAGING_API_URL }}/health || exit 1
+
+  deploy-production:
+    name: Deploy Production (Railway/Render)
+    needs: build-and-test-docker
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Deploy to Railway Production
+        uses: railway-app/railway-deploy@v1
+        with:
+          token: ${{ secrets.RAILWAY_TOKEN }}
+          service: spatial-recommender-api-production
+          environment: production
+
+      - name: Verify production deployment
+        run: |
+          sleep 15
+          curl -f ${{ secrets.PRODUCTION_API_URL }}/health || exit 1
+
+          # Test score endpoint
+          curl -X POST ${{ secrets.PRODUCTION_API_URL }}/score \
+            -H "Content-Type: application/json" \
+            -d '{"lat": -6.9175, "lon": 107.6191, "city": "bandung", "business_type": "cafe"}' \
+            --fail-with-body | jq -e '.score >= 0' || exit 1
+
+      - name: Warm up cache
+        run: |
+          # Pre-warm a few common locations
+          for lat in -6.9175 -6.9000 -6.9300; do
+            for lon in 107.6191 107.6100 107.6300; do
+              curl -X POST ${{ secrets.PRODUCTION_API_URL }}/score \
+                -H "Content-Type: application/json" \
+                -d "{\"lat\": $lat, \"lon\": $lon, \"city\": \"bandung\", \"business_type\": \"cafe\"}" \
+                -s -o /dev/null -w "Warmed $lat,$lon: %{http_code}\n"
+            done
+          done
